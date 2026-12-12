@@ -33,4 +33,7 @@ describe('command equality Python:', function()
     { row = 2, col = 4, cmds = { 'dam', 'dVam', 'vamd', 'Vamd' } }
   )
   run:compare_cmds('selection_mode.py', { row = 5, col = 8, cmds = { 'dVao', 'dao' } }, nil, false)
+
+  -- `#offset!` keeps the comment marker out of @comment.inner
+  run:compare_cmds('comment.py', { row = 1, col = 2, cmds = { 'dic', 'd$' } })
 end)

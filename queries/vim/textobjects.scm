@@ -1,41 +1,138 @@
 (comment) @comment.outer
 
+; statements and comments are direct children of a block
+(function_definition) @function.outer
+
 (function_definition
-  (body) @function.inner) @function.outer
+  [
+    body: (_)
+    (comment)
+  ]+ @function.inner)
 
 (parameters
-  (identifier) @parameter.inner)
+  [
+    (identifier)
+    (default_parameter)
+    (spread)
+  ] @parameter.inner)
 
 (parameters
   "," @parameter.outer
   .
-  (identifier) @parameter.outer)
+  [
+    (identifier)
+    (default_parameter)
+    (spread)
+  ] @parameter.outer)
 
 (parameters
   .
-  (identifier) @parameter.outer
+  [
+    (identifier)
+    (default_parameter)
+    (spread)
+  ] @parameter.outer
   .
   "," @parameter.outer)
 
+(if_statement) @conditional.outer
+
 (if_statement
-  (body) @conditional.inner) @conditional.outer
+  [
+    body: (_)
+    (comment)
+  ]+ @conditional.inner)
+
+[
+  (for_loop)
+  (while_loop)
+] @loop.outer
 
 (for_loop
-  (body) @loop.inner) @loop.outer
+  [
+    body: (_)
+    (comment)
+  ]+ @loop.inner)
 
 (while_loop
-  (body) @loop.inner) @loop.outer
+  [
+    body: (_)
+    (comment)
+  ]+ @loop.inner)
 
-(call_expression) @call.outer
+[
+  (call_expression)
+  (method_expression)
+] @call.outer
 
-(return_statement
-  (_)? @return.inner) @return.outer
+(command
+  name: (command_name) @_name
+  .
+  (_)? @return.inner
+  (#any-of? @_name "retu" "retur" "return")) @return.outer
+
+(function_definition
+  [
+    body: (_)
+    (comment)
+  ]+ @block.inner) @block.outer
+
+(if_statement
+  [
+    body: (_)
+    (comment)
+  ]+ @block.inner) @block.outer
+
+(elseif_clause
+  [
+    body: (_)
+    (comment)
+  ]+ @block.inner) @block.outer
+
+(else_clause
+  [
+    body: (_)
+    (comment)
+  ]+ @block.inner) @block.outer
+
+(for_loop
+  [
+    body: (_)
+    (comment)
+  ]+ @block.inner) @block.outer
+
+(while_loop
+  [
+    body: (_)
+    (comment)
+  ]+ @block.inner) @block.outer
+
+(try_statement
+  [
+    body: (_)
+    (comment)
+  ]+ @block.inner) @block.outer
+
+(catch_clause
+  [
+    body: (_)
+    (comment)
+  ]+ @block.inner) @block.outer
+
+(finally_clause
+  [
+    body: (_)
+    (comment)
+  ]+ @block.inner) @block.outer
+
+(augroup_statement
+  [
+    body: (_)
+    (comment)
+  ]+ @block.inner) @block.outer
 
 (_
-  (body) @block.inner) @block.outer
-
-(body
-  (_) @statement.outer)
+  body: (_) @statement.outer)
 
 ((syntax_statement
   (pattern) @regex.inner @regex.outer)
@@ -47,8 +144,11 @@
 ] @number.inner
 
 (let_statement
-  (_) @assignment.lhs
-  (_) @assignment.rhs @assignment.inner) @assignment.outer
+  left: (_) @assignment.lhs
+  [
+    right: (_)
+    (heredoc)
+  ] @assignment.rhs @assignment.inner) @assignment.outer
 
 (let_statement
-  (_) @assignment.inner)
+  left: (_) @assignment.inner)

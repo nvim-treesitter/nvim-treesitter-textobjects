@@ -74,18 +74,15 @@ local get_query_matches = memoize(function(bufnr, query_group, root, root_lang)
         local query_name = query.captures[id] -- name of the capture in the query
         if query_name ~= nil then
           local path = vim.split(query_name, '%.')
-          if metadata[id] and metadata[id].range then
-            insert_to_path(prepared_match, path, ts_range.add_bytes(bufnr, metadata[id].range))
-          else
-            local srow, scol, sbyte, erow, ecol, ebyte = nodes[1]:range(true)
-            if #nodes > 1 then
-              local _, _, _, e_erow, e_ecol, e_ebyte = nodes[#nodes]:range(true)
-              erow = e_erow
-              ecol = e_ecol
-              ebyte = e_ebyte
-            end
-            insert_to_path(prepared_match, path, { srow, scol, sbyte, erow, ecol, ebyte })
-          end
+          -- `get_range` applies directives: since Nvim 0.12, `#offset!` sets
+          -- `metadata[id].offset` instead of `metadata[id].range`
+          local first = ts.get_range(nodes[1], bufnr, metadata[id])
+          local last = ts.get_range(nodes[#nodes], bufnr, metadata[id])
+          insert_to_path(
+            prepared_match,
+            path,
+            { first[1], first[2], first[3], last[4], last[5], last[6] }
+          )
         end
       end
 

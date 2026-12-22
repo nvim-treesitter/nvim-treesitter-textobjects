@@ -4,10 +4,11 @@
 (function_definition) @function.outer
 
 (function_definition
-  [
+  ([
     body: (_)
     (comment)
-  ]+ @function.inner)
+  ] @function.inner
+    "|"?)+)
 
 (parameters
   [
@@ -38,10 +39,11 @@
 (if_statement) @conditional.outer
 
 (if_statement
-  [
+  ([
     body: (_)
     (comment)
-  ]+ @conditional.inner)
+  ] @conditional.inner
+    "|"?)+)
 
 [
   (for_loop)
@@ -49,16 +51,18 @@
 ] @loop.outer
 
 (for_loop
-  [
+  ([
     body: (_)
     (comment)
-  ]+ @loop.inner)
+  ] @loop.inner
+    "|"?)+)
 
 (while_loop
-  [
+  ([
     body: (_)
     (comment)
-  ]+ @loop.inner)
+  ] @loop.inner
+    "|"?)+)
 
 [
   (call_expression)
@@ -72,64 +76,74 @@
   (#any-of? @_name "retu" "retur" "return")) @return.outer
 
 (function_definition
-  [
+  ([
     body: (_)
     (comment)
-  ]+ @block.inner) @block.outer
+  ] @block.inner
+    "|"?)+) @block.outer
 
 (if_statement
-  [
+  ([
     body: (_)
     (comment)
-  ]+ @block.inner) @block.outer
+  ] @block.inner
+    "|"?)+) @block.outer
 
 (elseif_clause
-  [
+  ([
     body: (_)
     (comment)
-  ]+ @block.inner) @block.outer
+  ] @block.inner
+    "|"?)+) @block.outer
 
 (else_clause
-  [
+  ([
     body: (_)
     (comment)
-  ]+ @block.inner) @block.outer
+  ] @block.inner
+    "|"?)+) @block.outer
 
 (for_loop
-  [
+  ([
     body: (_)
     (comment)
-  ]+ @block.inner) @block.outer
+  ] @block.inner
+    "|"?)+) @block.outer
 
 (while_loop
-  [
+  ([
     body: (_)
     (comment)
-  ]+ @block.inner) @block.outer
+  ] @block.inner
+    "|"?)+) @block.outer
 
 (try_statement
-  [
+  ([
     body: (_)
     (comment)
-  ]+ @block.inner) @block.outer
+  ] @block.inner
+    "|"?)+) @block.outer
 
 (catch_clause
-  [
+  ([
     body: (_)
     (comment)
-  ]+ @block.inner) @block.outer
+  ] @block.inner
+    "|"?)+) @block.outer
 
 (finally_clause
-  [
+  ([
     body: (_)
     (comment)
-  ]+ @block.inner) @block.outer
+  ] @block.inner
+    "|"?)+) @block.outer
 
 (augroup_statement
-  [
+  ([
     body: (_)
     (comment)
-  ]+ @block.inner) @block.outer
+  ] @block.inner
+    "|"?)+) @block.outer
 
 (_
   body: (_) @statement.outer)

@@ -5,6 +5,17 @@ local repeatable_move = require('nvim-treesitter-textobjects.repeatable_move')
 local global_config = require('nvim-treesitter-textobjects.config')
 local ts_range = vim.treesitter._range or require('nvim-treesitter-textobjects._range')
 
+---@param bufnr integer
+---@param row integer
+---@param end_col integer
+---@return integer
+local function last_character_col(bufnr, row, end_col)
+  local line = api.nvim_buf_get_lines(bufnr, row, row + 1, true)[1]
+  local last_byte = math.min(end_col, #line) - 1
+  -- The cursor rests on the first byte, including for composed characters.
+  return last_byte < 0 and 0 or vim.fn.byteidx(line, vim.fn.charidx(line, last_byte))
+end
+
 ---@param range Range?
 ---@param goto_end boolean
 ---@param avoid_set_jump boolean
@@ -26,20 +37,21 @@ local function goto_node(range, goto_end, avoid_set_jump)
     vim.cmd('normal! v')
   end
 
+  -- Position is 1, 0 indexed.
+  if not goto_end then
+    api.nvim_win_set_cursor(0, { start_row + 1, start_col })
+    return
+  end
+
   -- end positions with `col=0` mean "up to the end of the previous line, including the newline character"
   if end_col == 0 then
     end_row = end_row - 1
     end_col = #api.nvim_buf_get_lines(0, end_row, end_row + 1, true)[1]
   else
-    end_col = end_col - 1
+    end_col = last_character_col(0, end_row, end_col)
   end
 
-  -- Position is 1, 0 indexed.
-  if not goto_end then
-    api.nvim_win_set_cursor(0, { start_row + 1, start_col })
-  else
-    api.nvim_win_set_cursor(0, { end_row + 1, end_col })
-  end
+  api.nvim_win_set_cursor(0, { end_row + 1, end_col })
 end
 
 local M = {}
@@ -104,7 +116,9 @@ local function move(opts, query_strings, query_group)
         start_col = end_col
       else
         start_row = end_row
-        start_col = end_col - 1 ---@type integer
+        if end_row == row then
+          start_col = last_character_col(bufnr, end_row, end_col)
+        end
       end
     end
     if forward then

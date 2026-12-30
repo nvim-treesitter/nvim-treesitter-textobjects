@@ -186,11 +186,20 @@ local function swap_textobject(query_strings, query_group, direction)
     return
   end
 
+  -- Adjacent outer parameters can share a comma (e.g. "a," and ", b").
+  -- Swap the arguments inside those ranges so the separator stays in place.
+  if query_string == '@parameter.outer' then
+    local inner = shared.textobject_at_point('@parameter.inner', query_group, bufnr)
+    if inner and ts_range.contains(textobject_range, inner) then
+      query_string = '@parameter.inner'
+      textobject_range = inner
+    end
+  end
+
+  local find_adjacent = direction > 0 and next_textobject or previous_textobject
   local step = direction > 0 and 1 or -1
   for _ = 1, math.abs(direction), step do
-    local adjacent = direction > 0
-        and next_textobject(textobject_range, query_string, query_group, bufnr)
-      or previous_textobject(textobject_range, query_string, query_group, bufnr)
+    local adjacent = find_adjacent(textobject_range, query_string, query_group, bufnr)
     if adjacent then
       swap_nodes(textobject_range, adjacent, bufnr, 'yes, set cursor!')
     end

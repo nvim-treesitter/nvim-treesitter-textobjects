@@ -1,0 +1,41 @@
+local assert = require('luassert')
+local swap = require('nvim-treesitter-textobjects.swap')
+
+describe('swapping parameters (Lua)', function()
+  local function setup_call(line, cursor)
+    vim.cmd('enew!')
+    vim.bo.filetype = 'lua'
+    vim.api.nvim_buf_set_lines(0, 0, -1, false, { line })
+    vim.treesitter.get_parser(0, 'lua'):parse()
+    vim.api.nvim_win_set_cursor(0, { 1, line:find(cursor, 1, true) - 1 })
+  end
+
+  it('swaps with the preceding argument even when outer ranges share a comma', function()
+    setup_call('first(other); second(baz, test, 100)', 'test')
+    swap.swap_previous('@parameter.outer')
+    vim.api.nvim_feedkeys('', 'x', false)
+    assert.are.equal('first(other); second(test, baz, 100)', vim.api.nvim_get_current_line())
+  end)
+
+  it('swaps with the following argument without moving the separator', function()
+    setup_call('second(baz,  test, 100)', 'baz')
+    swap.swap_next('@parameter.outer')
+    vim.api.nvim_feedkeys('', 'x', false)
+    assert.are.equal('second(test,  baz, 100)', vim.api.nvim_get_current_line())
+  end)
+
+  it('does not swap backwards when there is no following argument', function()
+    setup_call('second(baz, test, last)', 'last')
+    swap.swap_next('@parameter.outer')
+    vim.api.nvim_feedkeys('', 'x', false)
+    assert.are.equal('second(baz, test, last)', vim.api.nvim_get_current_line())
+  end)
+
+  it('still swaps outer captures when there is no matching inner capture', function()
+    vim.treesitter.query.set('lua', 'swap_test', '(arguments (identifier) @parameter.outer)')
+    setup_call('second(baz, test)', 'test')
+    swap.swap_previous('@parameter.outer', 'swap_test')
+    vim.api.nvim_feedkeys('', 'x', false)
+    assert.are.equal('second(test, baz)', vim.api.nvim_get_current_line())
+  end)
+end)

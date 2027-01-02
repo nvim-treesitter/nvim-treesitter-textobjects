@@ -7,6 +7,9 @@
 (function_expression
   body: (statement_block)) @function.outer
 
+(generator_function
+  body: (statement_block)) @function.outer
+
 (function_declaration
   body: (statement_block
     .
@@ -22,6 +25,13 @@
     "}"))
 
 (function_expression
+  body: (statement_block
+    .
+    "{"
+    _+ @function.inner
+    "}"))
+
+(generator_function
   body: (statement_block
     .
     "{"
